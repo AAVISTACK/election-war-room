@@ -4,7 +4,6 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 
-// Layout & Pages
 import { Layout } from "@/components/layout";
 import Dashboard from "@/pages/dashboard";
 import Constituencies from "@/pages/constituencies";
@@ -12,6 +11,7 @@ import ConstituencyDetail from "@/pages/constituency-detail";
 import Candidates from "@/pages/candidates";
 import CandidateDetail from "@/pages/candidate-detail";
 import Analytics from "@/pages/analytics";
+import Comparison from "@/pages/comparison";
 import Sentiment from "@/pages/sentiment";
 import Upload from "@/pages/upload";
 
@@ -35,6 +35,7 @@ function Router() {
         <Route path="/candidates" component={Candidates} />
         <Route path="/candidates/:id" component={CandidateDetail} />
         <Route path="/analytics" component={Analytics} />
+        <Route path="/comparison" component={Comparison} />
         <Route path="/sentiment" component={Sentiment} />
         <Route path="/upload" component={Upload} />
         <Route component={NotFound} />
