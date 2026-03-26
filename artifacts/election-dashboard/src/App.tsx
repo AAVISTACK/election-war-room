@@ -1,0 +1,59 @@
+import { Switch, Route, Router as WouterRouter } from "wouter";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import NotFound from "@/pages/not-found";
+
+// Layout & Pages
+import { Layout } from "@/components/layout";
+import Dashboard from "@/pages/dashboard";
+import Constituencies from "@/pages/constituencies";
+import ConstituencyDetail from "@/pages/constituency-detail";
+import Candidates from "@/pages/candidates";
+import CandidateDetail from "@/pages/candidate-detail";
+import Analytics from "@/pages/analytics";
+import Sentiment from "@/pages/sentiment";
+import Upload from "@/pages/upload";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      refetchOnWindowFocus: false,
+      staleTime: 5 * 60 * 1000,
+    },
+  },
+});
+
+function Router() {
+  return (
+    <Layout>
+      <Switch>
+        <Route path="/" component={Dashboard} />
+        <Route path="/constituencies" component={Constituencies} />
+        <Route path="/constituencies/:id" component={ConstituencyDetail} />
+        <Route path="/candidates" component={Candidates} />
+        <Route path="/candidates/:id" component={CandidateDetail} />
+        <Route path="/analytics" component={Analytics} />
+        <Route path="/sentiment" component={Sentiment} />
+        <Route path="/upload" component={Upload} />
+        <Route component={NotFound} />
+      </Switch>
+    </Layout>
+  );
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+          <Router />
+        </WouterRouter>
+        <Toaster />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;

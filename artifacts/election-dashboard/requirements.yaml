@@ -1,0 +1,16 @@
+packages:
+  "framer-motion": "For futuristic page transitions and micro-interactions"
+  "recharts": "For complex data visualization, charts, and trends"
+  "clsx": "For conditional tailwind class merging"
+  "tailwind-merge": "For reliable tailwind class merging"
+  "lucide-react": "For crisp, consistent iconography"
+  "date-fns": "For formatting sentiment and upload dates"
+
+images:
+  - path: "artifacts/election-dashboard/public/images/cyber-bg.png"
+    description: "Abstract dark futuristic background with subtle glowing cyan and purple geometric grid lines, very dark and moody"
+    aspect_ratio: "16:9"
+
+notes:
+  - Using generated hooks from @workspace/api-client-react instead of creating local ones
+  - The UI follows a highly stylized dark 'command center' aesthetic with glassmorphism

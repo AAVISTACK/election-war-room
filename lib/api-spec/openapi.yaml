@@ -1,22 +1,33 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Election War Room API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: constituencies
+    description: Constituency operations
+  - name: candidates
+    description: Candidate operations
+  - name: upload
+    description: Data upload and ingestion operations
+  - name: analytics
+    description: AI analytics and predictions
+  - name: sentiment
+    description: Sentiment analysis
+  - name: dashboard
+    description: Dashboard summary
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +35,315 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard KPI summary
+      responses:
+        "200":
+          description: Dashboard summary data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /constituencies:
+    get:
+      operationId: getConstituencies
+      tags: [constituencies]
+      summary: List constituencies
+      parameters:
+        - name: state
+          in: query
+          schema:
+            type: string
+        - name: year
+          in: query
+          schema:
+            type: integer
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: List of constituencies
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetConstituenciesResponse"
+
+  /constituencies/{id}:
+    get:
+      operationId: getConstituency
+      tags: [constituencies]
+      summary: Get constituency by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Constituency details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConstituencyDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /candidates:
+    get:
+      operationId: getCandidates
+      tags: [candidates]
+      summary: List candidates
+      parameters:
+        - name: constituencyId
+          in: query
+          schema:
+            type: integer
+        - name: party
+          in: query
+          schema:
+            type: string
+        - name: year
+          in: query
+          schema:
+            type: integer
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: List of candidates
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetCandidatesResponse"
+
+  /candidates/{id}:
+    get:
+      operationId: getCandidate
+      tags: [candidates]
+      summary: Get candidate by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Candidate details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CandidateDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /upload/csv:
+    post:
+      operationId: uploadCsv
+      tags: [upload]
+      summary: Upload CSV election data
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                dataType:
+                  type: string
+                  enum: [constituencies, candidates, booth_data]
+              required: [file, dataType]
+      responses:
+        "200":
+          description: Upload response with column preview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadCsvResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /upload/map-and-import:
+    post:
+      operationId: mapAndImportColumns
+      tags: [upload]
+      summary: Map CSV columns and import data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MapAndImportColumnsBody"
+      responses:
+        "200":
+          description: Import result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MapAndImportColumnsResponse"
+
+  /analytics/win-probability:
+    get:
+      operationId: getWinProbability
+      tags: [analytics]
+      summary: Get AI win probability for candidates
+      parameters:
+        - name: constituencyId
+          in: query
+          schema:
+            type: integer
+        - name: year
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Win probability predictions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetWinProbabilityResponse"
+
+  /analytics/constituency-strength:
+    get:
+      operationId: getConstituencyStrength
+      tags: [analytics]
+      summary: Get constituency strength analysis
+      parameters:
+        - name: state
+          in: query
+          schema:
+            type: string
+        - name: year
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Constituency strength data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetConstituencyStrengthResponse"
+
+  /analytics/party-trends:
+    get:
+      operationId: getPartyTrends
+      tags: [analytics]
+      summary: Get party performance trends over years
+      responses:
+        "200":
+          description: Party trends data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetPartyTrendsResponse"
+
+  /analytics/ai-insights:
+    get:
+      operationId: getAiInsights
+      tags: [analytics]
+      summary: Get AI-generated strategic insights
+      responses:
+        "200":
+          description: AI insights
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetAiInsightsResponse"
+
+  /sentiment:
+    get:
+      operationId: getSentimentAnalysis
+      tags: [sentiment]
+      summary: Get sentiment analysis data
+      parameters:
+        - name: constituencyId
+          in: query
+          schema:
+            type: integer
+        - name: days
+          in: query
+          schema:
+            type: integer
+            default: 30
+      responses:
+        "200":
+          description: Sentiment analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetSentimentAnalysisResponse"
+
+  /sentiment/log:
+    post:
+      operationId: logSentiment
+      tags: [sentiment]
+      summary: Log a sentiment data point
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LogSentimentBody"
+      responses:
+        "200":
+          description: Logged sentiment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LogSentimentResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +351,488 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required: [error]
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalConstituencies:
+          type: integer
+        totalCandidates:
+          type: integer
+        totalStates:
+          type: integer
+        avgTurnout:
+          type: number
+        strongConstituencies:
+          type: integer
+        weakConstituencies:
+          type: integer
+        topParties:
+          type: array
+          items:
+            $ref: "#/components/schemas/PartyCount"
+        recentUploads:
+          type: integer
+        aiInsightCount:
+          type: integer
+      required:
+        - totalConstituencies
+        - totalCandidates
+        - totalStates
+        - avgTurnout
+        - strongConstituencies
+        - weakConstituencies
+        - topParties
+        - recentUploads
+        - aiInsightCount
+
+    PartyCount:
+      type: object
+      properties:
+        party:
+          type: string
+        count:
+          type: integer
+        winCount:
+          type: integer
+      required: [party, count, winCount]
+
+    Constituency:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        state:
+          type: string
+        district:
+          type: string
+          nullable: true
+        totalVoters:
+          type: integer
+          nullable: true
+        totalVotesCast:
+          type: integer
+          nullable: true
+        turnoutPercent:
+          type: number
+          nullable: true
+        winningParty:
+          type: string
+          nullable: true
+        winningCandidate:
+          type: string
+          nullable: true
+        winningVotes:
+          type: integer
+          nullable: true
+        margin:
+          type: integer
+          nullable: true
+        year:
+          type: integer
+          nullable: true
+        strengthScore:
+          type: number
+          nullable: true
+      required: [id, name, state]
+
+    ConstituencyDetail:
+      allOf:
+        - $ref: "#/components/schemas/Constituency"
+        - type: object
+          properties:
+            candidates:
+              type: array
+              items:
+                $ref: "#/components/schemas/Candidate"
+
+    GetConstituenciesResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Constituency"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required: [data, total, page, limit]
+
+    Candidate:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        party:
+          type: string
+        constituencyId:
+          type: integer
+        constituencyName:
+          type: string
+          nullable: true
+        state:
+          type: string
+          nullable: true
+        votesReceived:
+          type: integer
+          nullable: true
+        voteSharePercent:
+          type: number
+          nullable: true
+        isWinner:
+          type: boolean
+          nullable: true
+        year:
+          type: integer
+          nullable: true
+        gender:
+          type: string
+          nullable: true
+        age:
+          type: integer
+          nullable: true
+        winProbability:
+          type: number
+          nullable: true
+      required: [id, name, party, constituencyId]
+
+    CandidateDetail:
+      allOf:
+        - $ref: "#/components/schemas/Candidate"
+        - type: object
+          properties:
+            historicalPerformance:
+              type: array
+              items:
+                type: object
+                properties:
+                  year:
+                    type: integer
+                  votes:
+                    type: integer
+                  voteShare:
+                    type: number
+                  isWinner:
+                    type: boolean
+
+    GetCandidatesResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Candidate"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required: [data, total, page, limit]
+
+    UploadCsvResponse:
+      type: object
+      properties:
+        uploadId:
+          type: string
+        filename:
+          type: string
+        rowCount:
+          type: integer
+        columns:
+          type: array
+          items:
+            type: string
+        sampleRows:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        suggestedMappings:
+          type: object
+          additionalProperties:
+            type: string
+        dataType:
+          type: string
+      required: [uploadId, filename, rowCount, columns, sampleRows, suggestedMappings, dataType]
+
+    MapAndImportColumnsBody:
+      type: object
+      properties:
+        uploadId:
+          type: string
+        dataType:
+          type: string
+          enum: [constituencies, candidates, booth_data]
+        columnMappings:
+          type: object
+          additionalProperties:
+            type: string
+        year:
+          type: integer
+      required: [uploadId, dataType, columnMappings]
+
+    MapAndImportColumnsResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        importedRows:
+          type: integer
+        skippedRows:
+          type: integer
+        errors:
+          type: array
+          items:
+            type: string
+      required: [success, importedRows, skippedRows]
+
+    WinProbabilityItem:
+      type: object
+      properties:
+        candidateId:
+          type: integer
+        candidateName:
+          type: string
+        party:
+          type: string
+        constituencyName:
+          type: string
+        state:
+          type: string
+          nullable: true
+        winProbability:
+          type: number
+        voteSharePercent:
+          type: number
+          nullable: true
+        isWinner:
+          type: boolean
+          nullable: true
+        rank:
+          type: integer
+      required: [candidateId, candidateName, party, constituencyName, winProbability, rank]
+
+    GetWinProbabilityResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/WinProbabilityItem"
+        totalAnalyzed:
+          type: integer
+      required: [data, totalAnalyzed]
+
+    ConstituencyStrengthItem:
+      type: object
+      properties:
+        constituencyId:
+          type: integer
+        constituencyName:
+          type: string
+        state:
+          type: string
+        strengthScore:
+          type: number
+        category:
+          type: string
+          enum: [strong, moderate, weak, critical]
+        turnoutPercent:
+          type: number
+          nullable: true
+        winningParty:
+          type: string
+          nullable: true
+        margin:
+          type: integer
+          nullable: true
+      required: [constituencyId, constituencyName, state, strengthScore, category]
+
+    GetConstituencyStrengthResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConstituencyStrengthItem"
+        summary:
+          type: object
+          properties:
+            strong:
+              type: integer
+            moderate:
+              type: integer
+            weak:
+              type: integer
+            critical:
+              type: integer
+          required: [strong, moderate, weak, critical]
+      required: [data, summary]
+
+    PartyTrendItem:
+      type: object
+      properties:
+        party:
+          type: string
+        year:
+          type: integer
+        seatsWon:
+          type: integer
+        totalVotes:
+          type: integer
+        avgVoteShare:
+          type: number
+      required: [party, year, seatsWon, totalVotes, avgVoteShare]
+
+    GetPartyTrendsResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/PartyTrendItem"
+        parties:
+          type: array
+          items:
+            type: string
+        years:
+          type: array
+          items:
+            type: integer
+      required: [data, parties, years]
+
+    AiInsight:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [opportunity, warning, trend, prediction]
+        title:
+          type: string
+        description:
+          type: string
+        impact:
+          type: string
+          enum: [high, medium, low]
+        constituency:
+          type: string
+          nullable: true
+        state:
+          type: string
+          nullable: true
+        confidence:
+          type: number
+      required: [id, type, title, description, impact, confidence]
+
+    GetAiInsightsResponse:
+      type: object
+      properties:
+        insights:
+          type: array
+          items:
+            $ref: "#/components/schemas/AiInsight"
+        generatedAt:
+          type: string
+      required: [insights, generatedAt]
+
+    SentimentDataPoint:
+      type: object
+      properties:
+        date:
+          type: string
+        positive:
+          type: number
+        negative:
+          type: number
+        neutral:
+          type: number
+        constituencyId:
+          type: integer
+          nullable: true
+        constituencyName:
+          type: string
+          nullable: true
+      required: [date, positive, negative, neutral]
+
+    GetSentimentAnalysisResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/SentimentDataPoint"
+        overallSentiment:
+          type: object
+          properties:
+            positive:
+              type: number
+            negative:
+              type: number
+            neutral:
+              type: number
+          required: [positive, negative, neutral]
+        topPositiveConstituencies:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              score:
+                type: number
+            required: [name, score]
+        topNegativeConstituencies:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              score:
+                type: number
+            required: [name, score]
+      required: [data, overallSentiment, topPositiveConstituencies, topNegativeConstituencies]
+
+    LogSentimentBody:
+      type: object
+      properties:
+        constituencyId:
+          type: integer
+          nullable: true
+        text:
+          type: string
+        source:
+          type: string
+      required: [text]
+
+    LogSentimentResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        sentiment:
+          type: string
+          enum: [positive, negative, neutral]
+        score:
+          type: number
+      required: [id, sentiment, score]
